@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050b13">
+  <meta name="description" content="把图片变成半色调霓虹星屑海报。本地处理，支持网点密度、发光强度与星屑自由排版。">
+  <title>星屑 HALFTONE — 半色调发光工坊</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orbit bg-orbit-a" aria-hidden="true"></div>
+  <div class="bg-orbit bg-orbit-b" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <a class="brand" href="#" aria-label="星屑半色调工坊首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <path d="M20 1.8c.9 10.8 7.4 17.3 18.2 18.2C27.4 20.9 20.9 27.4 20 38.2 19.1 27.4 12.6 20.9 1.8 20 12.6 19.1 19.1 12.6 20 1.8Z" fill="currentColor"/>
+          <circle cx="31.4" cy="8.6" r="2.1" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-cn">星屑</span>
+        <span class="brand-en">STARDUST LAB</span>
+      </span>
+      <span class="brand-slash">/</span>
+      <span class="brand-tool">HALFTONE&nbsp;GLOW</span>
+    </a>
+
+    <div class="header-status" aria-label="运行状态">
+      <span class="status-dot"></span>
+      <span>LOCAL RENDER</span>
+      <span class="status-divider"></span>
+      <span>NO. 001</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="button button-ghost" id="importBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 16V4m0 0 4.2 4.2M12 4 7.8 8.2M4 15.5v2.7A1.8 1.8 0 0 0 5.8 20h12.4a1.8 1.8 0 0 0 1.8-1.8v-2.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>导入图片</span>
+      </button>
+      <button class="button button-primary" id="exportBtn" type="button">
+        <span>导出 PNG</span>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 4v12m0 0 4.2-4.2M12 16l-4.2-4.2M4 16.5v1.7A1.8 1.8 0 0 0 5.8 20h12.4a1.8 1.8 0 0 0 1.8-1.8v-1.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-column" aria-labelledby="pageTitle">
+      <div class="stage-intro">
+        <div class="intro-title">
+          <span class="section-index">01 / STUDIO</span>
+          <h1 id="pageTitle">把光，<em>打成网点。</em></h1>
+        </div>
+        <p class="intro-desc">一张照片，一场霓虹星屑。<br>上传图片，调整网点与辉光，拖动星星排成你的海报。</p>
+        <div class="intro-aside" aria-hidden="true">
+          <span class="intro-star">✦</span>
+          <span class="intro-vertical">HALFTONE&nbsp;/&nbsp;GLOW&nbsp;/&nbsp;STARS</span>
+        </div>
+      </div>
+
+      <div class="stage-shell" id="dropZone">
+        <span class="stage-corner tl" aria-hidden="true"></span>
+        <span class="stage-corner tr" aria-hidden="true"></span>
+        <span class="stage-corner bl" aria-hidden="true"></span>
+        <span class="stage-corner br" aria-hidden="true"></span>
+        <span class="stage-regmark reg-tl" aria-hidden="true">+</span>
+        <span class="stage-regmark reg-br" aria-hidden="true">+</span>
+        <span class="stage-side-label side-left" aria-hidden="true">CYANOTYPE / 青蓝</span>
+        <span class="stage-side-label side-right" aria-hidden="true">DRAG THE STARS</span>
+
+        <div class="canvas-holder" id="canvasHolder">
+          <canvas id="previewCanvas" width="900" height="900" aria-label="半色调发光效果预览"></canvas>
+          <div class="canvas-top-ui">
+            <span class="canvas-chip"><i></i>GLOW / 001</span>
+            <button class="compare-button" id="compareBtn" type="button" title="按住查看原图">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M2.8 12s3.3-5.4 9.2-5.4S21.2 12 21.2 12s-3.3 5.4-9.2 5.4S2.8 12 2.8 12Z" stroke="currentColor" stroke-width="1.6"/>
+                <circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.6"/>
+              </svg>
+              <span>按住看原图</span>
+            </button>
+          </div>
+          <div class="canvas-bottom-ui">
+            <span class="file-chip"><span class="file-dot"></span><span id="fileName">sample_stardust.jpg</span></span>
+            <span class="canvas-drag-hint" id="dragHint">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2.8v7.4m0 0-2.9-3m2.9 3 2.9-3M5.2 14.3v3.9A2.9 2.9 0 0 0 8.1 21h7.8a2.9 2.9 0 0 0 2.9-2.8v-3.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              拖动星星调整位置
+            </span>
+          </div>
+          <div class="drop-cue" aria-hidden="true">
+            <span class="drop-cue-icon">↓</span>
+            <span>松开，投递图片</span>
+          </div>
+          <div class="canvas-loading" id="canvasLoading" hidden>
+            <span class="loader-star">✦</span>
+            <span>正在显影…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="upload-tile" id="uploadTile" type="button">
+          <span class="upload-plus">+</span>
+          <span class="upload-copy">
+            <strong>导入自己的图片</strong>
+            <small>JPG / PNG / WEBP · 拖入画布也可以</small>
+          </span>
+        </button>
+
+        <div class="footer-note" aria-hidden="true">
+          <span>MOVE SLOWLY</span>
+          <span class="footer-note-line"></span>
+          <span>STAY LUMINOUS</span>
+        </div>
+
+        <div class="export-res">
+          <span class="export-res-label">输出尺寸</span>
+          <div class="mini-segment" id="exportSizeGroup" role="group" aria-label="导出尺寸">
+            <button type="button" class="is-active" data-size="1600">1600</button>
+            <button type="button" data-size="2400">2400</button>
+          </div>
+          <span class="export-res-unit">PX</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="control-panel" aria-labelledby="controlsTitle">
+      <div class="panel-head">
+        <div>
+          <span class="panel-kicker">CONTROLS <span>/</span> 参数</span>
+          <h2 id="controlsTitle">显影调节台</h2>
+        </div>
+        <button class="reset-button" id="resetBtn" type="button" title="恢复初始设置">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5.6 7.3A8 8 0 1 1 4.2 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M5.6 3.4v3.9h3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>重置</span>
+        </button>
+      </div>
+
+      <div class="panel-scroll">
+        <section class="control-block presets-block" aria-labelledby="presetsTitle">
+          <div class="control-head">
+            <h3 id="presetsTitle">配色预设 <span>PALETTE</span></h3>
+            <span class="control-note">4 MOODS</span>
+          </div>
+          <div class="preset-grid" id="presetGrid">
+            <button type="button" class="preset is-active" data-preset="abyss" style="--swatch-a:#062a5c;--swatch-b:#39ddff;--swatch-c:#cdfbff">
+              <span class="preset-swatch"><i></i></span>
+              <span class="preset-name">苍青<small>ABYSS</small></span>
+            </button>
+            <button type="button" class="preset" data-preset="violet" style="--swatch-a:#1b0b38;--swatch-b:#b073ff;--swatch-c:#f4ddff">
+              <span class="preset-swatch"><i></i></span>
+              <span class="preset-name">紫电<small>VIOLET</small></span>
+            </button>
+            <button type="button" class="preset" data-preset="jade" style="--swatch-a:#052a26;--swatch-b:#49ffc6;--swatch-c:#d6ffe9">
+              <span class="preset-swatch"><i></i></span>
+              <span class="preset-name">青翠<small>JADE</small></span>
+            </button>
+            <button type="button" class="preset" data-preset="ember" style="--swatch-a:#250c16;--swatch-b:#ff7b6b;--swatch-c:#ffe1cd">
+              <span class="preset-swatch"><i></i></span>
+              <span class="preset-name">余烬<small>EMBER</small></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="control-block" aria-labelledby="dotsTitle">
+          <div class="control-head">
+            <h3 id="dotsTitle"><span class="control-index">01</span>网点 <span>HALFTONE</span></h3>
+            <span class="control-note" id="densityNote">FINE</span>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <label for="densityRange">网点密度</label>
+              <output id="densityValue" for="densityRange">84</output>
+            </div>
+            <input class="range" id="densityRange" type="range" min="0" max="100" value="84" step="1">
+            <div class="range-scale"><span>粗</span><span>细</span></div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <label for="contrastRange">影调对比</label>
+              <output id="contrastValue" for="contrastRange">48</output>
+            </div>
+            <input class="range" id="contrastRange" type="range" min="0" max="100" value="48" step="1">
+            <div class="range-scale"><span>柔</span><span>锐</span></div>
+          </div>
+
+          <div class="inline-control">
+            <span class="inline-label">网点形状</span>
+            <div class="shape-segment" id="shapeGroup" role="group" aria-label="网点形状">
+              <button type="button" class="shape-btn is-active" data-shape="round" title="圆点"><span class="shape-dot round"></span><span>圆点</span></button>
+              <button type="button" class="shape-btn" data-shape="square" title="方块"><span class="shape-dot square"></span><span>方块</span></button>
+              <button type="button" class="shape-btn" data-shape="diamond" title="菱形"><span class="shape-dot diamond"></span><span>菱形</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="control-block" aria-labelledby="glowTitle">
+          <div class="control-head">
+            <h3 id="glowTitle"><span class="control-index">02</span>光感 <span>LUMINANCE</span></h3>
+            <span class="control-note">NEON</span>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <label for="glowRange">发光强度</label>
+              <output id="glowValue" for="glowRange">64</output>
+            </div>
+            <input class="range range-glow" id="glowRange" type="range" min="0" max="100" value="64" step="1">
+            <div class="range-scale"><span>克制</span><span>过曝</span></div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <label for="bloomRange">光晕半径</label>
+              <output id="bloomValue" for="bloomRange">52</output>
+            </div>
+            <input class="range" id="bloomRange" type="range" min="0" max="100" value="52" step="1">
+            <div class="range-scale"><span>紧</span><span>散</span></div>
+          </div>
+
+          <div class="color-row">
+            <label class="color-field">
+              <span class="color-dot" id="darkColorDot" style="--c:#062a5c"></span>
+              <span class="color-copy"><small>暗部 / SHADOW</small><strong id="darkColorText">#062A5C</strong></span>
+              <input type="color" id="darkColor" value="#062a5c" aria-label="暗部颜色">
+            </label>
+            <label class="color-field">
+              <span class="color-dot" id="lightColorDot" style="--c:#cdfbff"></span>
+              <span class="color-copy"><small>亮部 / HIGHLIGHT</small><strong id="lightColorText">#CDFBFF</strong></span>
+              <input type="color" id="lightColor" value="#cdfbff" aria-label="亮部颜色">
+            </label>
+          </div>
+        </section>
+
+        <section class="control-block stars-block" aria-labelledby="starsTitle">
+          <div class="control-head">
+            <h3 id="starsTitle"><span class="control-index">03</span>星屑 <span>STARS</span></h3>
+            <span class="control-note">DRAGGABLE</span>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <label for="starCountRange">星星数量</label>
+              <output id="starCountValue" for="starCountRange">18</output>
+            </div>
+            <input class="range" id="starCountRange" type="range" min="0" max="48" value="18" step="1">
+            <div class="range-scale"><span>留白</span><span>星群</span></div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <label for="starSizeRange">星星大小</label>
+              <output id="starSizeValue" for="starSizeRange">100%</output>
+            </div>
+            <input class="range" id="starSizeRange" type="range" min="40" max="220" value="100" step="1">
+            <div class="range-scale"><span>微光</span><span>闪耀</span></div>
+          </div>
+
+          <div class="star-actions">
+            <button class="soft-button" id="scatterBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7h3.2M16.8 7H20M4 17h7.3M16.3 17H20M9.6 4v3.2M9.6 16.8V20M16.4 11v3.4M16.4 4.8v2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              重新散落
+            </button>
+            <button class="soft-button soft-button-quiet" id="clearStarsBtn" type="button">清空星星</button>
+          </div>
+          <p class="micro-hint"><span class="hint-star">✦</span> 在画布上拖动单颗星星，双击让它换个位置。</p>
+        </section>
+      </div>
+
+      <div class="panel-foot">
+        <span class="privacy-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3.2 19 6v5.4c0 4.5-2.8 7.6-7 9.4-4.2-1.8-7-4.9-7-9.4V6l7-2.8Z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="m8.8 12.1 2.1 2.1 4.4-4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <p>100% 本地渲染。图片不会离开你的浏览器。</p>
+      </div>
+    </aside>
+  </main>
+
+  <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="sample.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
